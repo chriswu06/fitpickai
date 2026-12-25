@@ -13,21 +13,26 @@ import { Suspense } from "react";
 // Re-fetch the landing-page counts every 5 minutes instead of freezing them at build time.
 export const revalidate = 300;
 
+// A failed database call must not look like a real count of zero.
+function UnknownCount() {
+    return <p className="text-5xl font-bold text-white">—</p>;
+}
+
 async function AnimatedNumOutfits() {
-    let numberOfOutfits = 0;
+    let numberOfOutfits: number;
     try {
         ({ numberOfOutfits } = await mainCardData());
     } catch {
-        numberOfOutfits = 0;
+        return <UnknownCount />;
     }
     return <CountingNumber number={numberOfOutfits} className="text-5xl font-bold text-white" />;
 }
 async function AnimatedNumUsers() {
-    let numberOfUsers = 0;
+    let numberOfUsers: number;
     try {
         ({ numberOfUsers } = await mainCardData());
     } catch {
-        numberOfUsers = 0;
+        return <UnknownCount />;
     }
     return <CountingNumber number={numberOfUsers} className="text-5xl font-bold text-white" />;
 }
